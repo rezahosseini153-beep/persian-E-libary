@@ -1,1 +1,207 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>کتاب‌خوان نواهای عاشقانه</title>
 
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #252525;
+  color: white;
+  font-family: Tahoma, sans-serif;
+  text-align: center;
+  height: 100vh;
+  overflow: hidden;
+}
+
+header {
+  padding: 14px 8px;
+  background: #173d32;
+  font-size: 18px;
+}
+
+#counter {
+  padding: 10px;
+  font-size: 14px;
+}
+
+#reader {
+  height: calc(100vh - 155px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+#page {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  touch-action: pan-y;
+}
+
+.controls {
+  height: 55px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+}
+
+button {
+  background: #d4b36a;
+  color: #222;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .4;
+}
+
+#pageNumber {
+  width: 65px;
+  padding: 9px 5px;
+  border-radius: 7px;
+  text-align: center;
+  font-size: 15px;
+}
+
+#error {
+  color: #ffb0b0;
+  padding: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<header>نواهای عاشقانه</header>
+
+<div id="counter">صفحه ۱ از ۳۸۶</div>
+
+<div id="reader">
+  <img id="page" src="Navaaye_Asheghaneh_JPG/page_001.jpg" alt="صفحه کتاب">
+</div>
+
+<div id="error"></div>
+
+<div class="controls">
+  <button id="next">صفحه بعد</button>
+  <button id="prev">صفحه قبل</button>
+</div>
+
+<div class="controls">
+  <input id="pageNumber" type="number" min="1" max="386" value="1">
+  <button id="go">برو به صفحه</button>
+</div>
+
+<script>
+const totalPages = 386;
+let currentPage = 1;
+
+const pageImage = document.getElementById("page");
+const counter = document.getElementById("counter");
+const nextButton = document.getElementById("next");
+const prevButton = document.getElementById("prev");
+const pageNumber = document.getElementById("pageNumber");
+const errorBox = document.getElementById("error");
+
+function faNumber(number) {
+  return number.toLocaleString("fa-IR");
+}
+
+function showPage() {
+  const number = String(currentPage).padStart(3, "0");
+
+  errorBox.textContent = "";
+  pageImage.src = `Navaaye_Asheghaneh_JPG/page_${number}.jpg`;
+
+  counter.textContent =
+    `صفحه ${faNumber(currentPage)} از ${faNumber(totalPages)}`;
+
+  pageNumber.value = currentPage;
+  prevButton.disabled = currentPage === 1;
+  nextButton.disabled = currentPage === totalPages;
+}
+
+pageImage.addEventListener("error", function () {
+  errorBox.textContent = "تصویر این صفحه پیدا نشد.";
+});
+
+function nextPage() {
+  if (currentPage < totalPages) {
+    currentPage++;
+    showPage();
+  }
+}
+
+function prevPage() {
+  if (currentPage > 1) {
+    currentPage--;
+    showPage();
+  }
+}
+
+function goToPage() {
+  const selected = Number(pageNumber.value);
+
+  if (Number.isInteger(selected) &&
+      selected >= 1 &&
+      selected <= totalPages) {
+    currentPage = selected;
+    showPage();
+  } else {
+    pageNumber.value = currentPage;
+  }
+}
+
+nextButton.addEventListener("click", nextPage);
+prevButton.addEventListener("click", prevPage);
+document.getElementById("go").addEventListener("click", goToPage);
+
+pageNumber.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") goToPage();
+});
+
+document.addEventListener("keydown", function(event) {
+  if (event.key === "ArrowLeft") nextPage();
+  if (event.key === "ArrowRight") prevPage();
+});
+
+let startX = 0;
+let startY = 0;
+
+pageImage.addEventListener("touchstart", function(event) {
+  startX = event.changedTouches[0].screenX;
+  startY = event.changedTouches[0].screenY;
+}, { passive: true });
+
+pageImage.addEventListener("touchend", function(event) {
+  const endX = event.changedTouches[0].screenX;
+  const endY = event.changedTouches[0].screenY;
+
+  const diffX = endX - startX;
+  const diffY = endY - startY;
+
+  if (Math.abs(diffX) > 50 &&
+      Math.abs(diffX) > Math.abs(diffY)) {
+    if (diffX < 0) nextPage();
+    else prevPage();
+  }
+}, { passive: true });
+
+showPage();
+</script>
+
+</body>
+</html>
