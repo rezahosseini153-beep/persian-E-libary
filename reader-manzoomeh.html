@@ -101,11 +101,15 @@ const pageImage = document.getElementById("page");
 const counter = document.getElementById("counter");
 const nextButton = document.getElementById("next");
 const prevButton = document.getElementById("prev");
-
+const goButton = document.getElementById("go");
+const pageNumberInput = document.getElementById("pageNumber");
+  
 function showPage() {
   const number = String(currentPage).padStart(3, "0");
   pageImage.src = `Manzoomeh_Ghesas_JPG/${number}.jpg`;
   counter.textContent = `صفحه ${currentPage} از ${totalPages}`;
+  pageNumberInput.value = currentPage;
+  
   prevButton.disabled = currentPage === 1;
   nextButton.disabled = currentPage === totalPages;
 }
@@ -126,7 +130,20 @@ function prevPage() {
 
 nextButton.addEventListener("click", nextPage);
 prevButton.addEventListener("click", prevPage);
+goButton.addEventListener("click", () => {
+  const requestedPage = Number(pageNumberInput.value);
 
+  if (
+    Number.isInteger(requestedPage) &&
+    requestedPage >= 1 &&
+    requestedPage <= totalPages
+  ) {
+    currentPage = requestedPage;
+    showPage();
+  } else {
+    alert("شماره صفحه باید بین ۱ تا ۳۴۰ باشد.");
+  }
+});
 let startX = 0;
 let startY = 0;
 
