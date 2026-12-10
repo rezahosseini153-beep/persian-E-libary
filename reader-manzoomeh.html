@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -6,44 +7,57 @@
 <title>کتاب‌خوان منظومه قصص قرآنی</title>
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   background: #252525;
   color: white;
   font-family: Tahoma, sans-serif;
   text-align: center;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
+
 header {
   padding: 14px 8px;
   background: #173d32;
   font-size: 18px;
 }
+
 #counter {
   padding: 10px;
   font-size: 14px;
 }
+
 #reader {
-  height: calc(100vh - 145px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
+  width: 100%;
+  height: auto;
+  display: block;
+  padding: 0;
 }
+
 #page {
-  max-width: 100%;
-  max-height: 100%;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  max-height: none;
   object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
   touch-action: pan-y;
 }
+
 .controls {
-  height: 55px;
+  min-height: 65px;
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 20px;
+  padding: 8px;
 }
+
 button {
   background: #d4b36a;
   color: #222;
@@ -52,6 +66,7 @@ button {
   padding: 10px 22px;
   font-size: 16px;
 }
+
 button:disabled {
   opacity: .4;
 }
@@ -60,10 +75,11 @@ button:disabled {
 <body>
 
 <header>منظومه قصص قرآنی</header>
-<div id="counter">صفحه ۱ از ۲۸۰</div>
+
+<div id="counter">صفحه ۱ از ۳۴۰</div>
 
 <div id="reader">
-  <img id="page" src="pages/page-001.jpg" alt="صفحه کتاب">
+  <img id="page" src="Manzoomeh_Ghesas_JPG/001.jpg" alt="صفحه کتاب">
 </div>
 
 <div class="controls">
@@ -72,7 +88,7 @@ button:disabled {
 </div>
 
 <script>
-const totalPages = 280;
+const totalPages = 340;
 let currentPage = 1;
 
 const pageImage = document.getElementById("page");
@@ -82,7 +98,7 @@ const prevButton = document.getElementById("prev");
 
 function showPage() {
   const number = String(currentPage).padStart(3, "0");
-  pageImage.src = `pages/page-${number}.jpg`;
+  pageImage.src = `Manzoomeh_Ghesas_JPG/${number}.jpg`;
   counter.textContent = `صفحه ${currentPage} از ${totalPages}`;
   prevButton.disabled = currentPage === 1;
   nextButton.disabled = currentPage === totalPages;
