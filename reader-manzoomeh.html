@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>کتاب‌خوان منظومه قصص قرآنی</title>
+
 <style>
 * { box-sizing: border-box; }
 
@@ -28,6 +29,57 @@ header {
 #counter {
   padding: 10px;
   font-size: 14px;
+}
+
+#tocButton {
+  margin: 8px auto 14px;
+  background: #d4b36a;
+  color: #222;
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 22px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+#tocPanel {
+  display: none;
+  background: #f5ecd8;
+  color: #29231a;
+  margin: 10px;
+  padding: 16px;
+  border-radius: 10px;
+  text-align: right;
+  max-height: 65vh;
+  overflow-y: auto;
+}
+
+#tocPanel.open {
+  display: block;
+}
+
+.toc-section {
+  color: #173d32;
+  font-weight: bold;
+  font-size: 17px;
+  margin: 20px 0 8px;
+  padding: 9px 5px;
+  border-bottom: 1px solid #c9b991;
+}
+
+.toc-link {
+  display: block;
+  color: #29231a;
+  text-decoration: none;
+  padding: 9px 7px;
+  border-bottom: 1px solid #e4d9c2;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.toc-link:active,
+.toc-link:hover {
+  background: #e9dcc0;
 }
 
 #reader {
@@ -65,6 +117,7 @@ button {
   border-radius: 8px;
   padding: 10px 22px;
   font-size: 16px;
+  cursor: pointer;
 }
 
 button:disabled {
@@ -72,11 +125,18 @@ button:disabled {
 }
 </style>
 </head>
+
 <body>
 
 <header>منظومه قصص قرآنی</header>
 
 <div id="counter">صفحه ۱ از ۳۴۰</div>
+
+<button id="tocButton">فهرست داستان‌ها و اشعار</button>
+
+<div id="tocPanel">
+  <div id="tocList"></div>
+</div>
 
 <div id="reader">
   <img id="page" src="Manzoomeh_Ghesas_JPG/001.jpg" alt="صفحه کتاب">
@@ -103,13 +163,156 @@ const nextButton = document.getElementById("next");
 const prevButton = document.getElementById("prev");
 const goButton = document.getElementById("go");
 const pageNumberInput = document.getElementById("pageNumber");
-  
+const tocButton = document.getElementById("tocButton");
+const tocPanel = document.getElementById("tocPanel");
+const tocList = document.getElementById("tocList");
+
+// فهرست کتاب؛ شماره‌ها مطابق فهرست Word هستند.
+const tocSections = [
+  {
+    heading: "پیشگفتار",
+    items: [
+      ["پیشگفتار", 9]
+    ]
+  },
+  {
+    heading: "بخش اول ـ قصص قرآنی (صفحه ۱۲)",
+    items: [
+      ["قصه ی حضرت یوسف علیه السلام", 13],
+      ["قصه ی حضرت سلیمان علیه السلام", 106],
+      ["قصه ی مردی که از ترس عزرائیل به حضرت سلیمان پناه برد", 116],
+      ["قصه ی حضرت نوح علیه السلام", 119],
+      ["قصه ی حضرت ابراهیم علیه السلام", 127],
+      ["قصه ی حضرت عیسی علیه السلام", 139],
+      ["قصه ی حضرت موسی علیه السلام", 150],
+      ["قصه ی حضرت موسی علیه السلام وخضر نبی", 186],
+      ["قصه ی اصحاب فیل", 203],
+      ["قصه ی باغدارخیّر", 207],
+      ["قصه ی توکل به خدا", 212]
+    ]
+  },
+  {
+    heading: "بخش دوم ـ حکایات عبرت انگیز (صفحه ۲۲۰)",
+    items: [
+      ["انتظار", 221],
+      ["کر و بيمار", 223],
+      ["گفتگوي پادشاه و وزير", 226],
+      ["نويسنده و مکر زنان", 232],
+      ["پادشاه و رويارويي او با مرد زشت رو", 236],
+      ["قضاوت هاي حضرت علي عليه السلام", 238],
+      ["لقمان حکيم و فرزندش", 252],
+      ["کور و لنگ", 254],
+      ["مرد خوش سيما و بد سيما", 255],
+      ["گفتگوي جوان روشندل با خداوند متعال", 257],
+      ["مرغ خانگي و باز شکاري", 259],
+      ["پيرمرد و وحدت پسران", 261],
+      ["گربه و پلنگ", 263],
+      ["دختر پادشاه و جوان", 267],
+      ["پادشاه جائر و ممانعت شيعيان از زيارت", 269],
+      ["گرگ و بزغاله و چوپان", 272]
+    ]
+  },
+  {
+    heading: "بخش سوم ـ اشعار و غزلیات (صفحه ۲۷۵)",
+    items: [
+      ["درد دل حضرت علي عليه السلام با شب", 276],
+      ["درد دل علي عليه السلام با چاه", 277],
+      ["زيارت کربلاي معلي", 279],
+      ["کتاب و کتابخانه", 282],
+      ["عكس", 283],
+      ["رحلت امام خميني(ره)", 285],
+      ["راهيان نور", 287],
+      ["جبهه هاي نبرد و شهداي جليل القدر", 289],
+      ["شهر ديباج", 291],
+      ["مهر مادر", 295],
+      ["زيارت امام رضا عليه السلام", 296],
+      ["بهشت رضوان", 298],
+      ["دل", 301],
+      ["گرفتار", 303],
+      ["غفلت از مرگ", 305],
+      ["به درگاه خدا", 306],
+      ["پند و اندرز", 308],
+      ["حبّ مقام", 313],
+      ["روباه و خروس", 315],
+      ["درد دل با خداوند متعال", 317],
+      ["نمي دانم چرا؟", 319],
+      ["خون شهداء و قلم علما", 321],
+      ["ابراز عشق و دوستي", 322],
+      ["انيس و يار", 324],
+      ["شکوه از فراق دوست", 325],
+      ["انسان", 327],
+      ["وقتي که زن تو خانه نيست", 328],
+      ["عشق و عاشقي", 330],
+      ["جدايي دوستان", 333],
+      ["شب يلدا", 335],
+      ["معلم", 337],
+      ["مسجد", 339]
+    ]
+  }
+];
+
+// ساخت فهرست قابل کلیک
+tocSections.forEach(section => {
+  const heading = document.createElement("div");
+  heading.className = "toc-section";
+  heading.textContent = section.heading;
+  tocList.appendChild(heading);
+
+  section.items.forEach(item => {
+    const link = document.createElement("a");
+    link.className = "toc-link";
+    link.href = "#reader";
+    link.dataset.page = item[1];
+    link.textContent = item[0] + " ـ صفحه " + item[1];
+    tocList.appendChild(link);
+  });
+});
+
+// نمایش یا بستن فهرست
+tocButton.addEventListener("click", () => {
+  tocPanel.classList.toggle("open");
+
+  if (tocPanel.classList.contains("open")) {
+    tocButton.textContent = "بستن فهرست";
+  } else {
+    tocButton.textContent = "فهرست داستان‌ها و اشعار";
+  }
+});
+
+// رفتن به صفحه با انتخاب عنوان
+tocList.addEventListener("click", event => {
+  const link = event.target.closest(".toc-link");
+
+  if (!link) return;
+
+  event.preventDefault();
+
+  const requestedPage = Number(link.dataset.page);
+
+  if (
+    Number.isInteger(requestedPage) &&
+    requestedPage >= 1 &&
+    requestedPage <= totalPages
+  ) {
+    currentPage = requestedPage;
+    showPage();
+
+    tocPanel.classList.remove("open");
+    tocButton.textContent = "فهرست داستان‌ها و اشعار";
+
+    document.getElementById("reader").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+});
+
 function showPage() {
   const number = String(currentPage).padStart(3, "0");
   pageImage.src = `Manzoomeh_Ghesas_JPG/${number}.jpg`;
   counter.textContent = `صفحه ${currentPage} از ${totalPages}`;
   pageNumberInput.value = currentPage;
-  
+
   prevButton.disabled = currentPage === 1;
   nextButton.disabled = currentPage === totalPages;
 }
@@ -130,6 +333,7 @@ function prevPage() {
 
 nextButton.addEventListener("click", nextPage);
 prevButton.addEventListener("click", prevPage);
+
 goButton.addEventListener("click", () => {
   const requestedPage = Number(pageNumberInput.value);
 
@@ -144,6 +348,8 @@ goButton.addEventListener("click", () => {
     alert("شماره صفحه باید بین ۱ تا ۳۴۰ باشد.");
   }
 });
+
+// ورق زدن با کشیدن انگشت
 let startX = 0;
 let startY = 0;
 
