@@ -256,6 +256,20 @@ let currentPage = 1;
   { title: "هنگامیکه در کربلای معلی مشرف شدم", page: 382 },
   { title: "هدیه به پیشگاه رهبر معظم انقلاب", page: 384 }
 ];
+  const tocList = document.getElementById("tocList");
+
+tocItems.forEach(function(item) {
+  const link = document.createElement("a");
+  link.href = "#";
+  link.textContent = item.title + " ـ صفحه " + item.page;
+  link.style.display = "block";
+  link.style.padding = "7px";
+  link.style.color = "#174b35";
+  link.style.textDecoration = "none";
+  link.dataset.page = item.page;
+
+  tocList.appendChild(link);
+});
 const tocButton = document.getElementById("tocButton");
 const tocPanel = document.getElementById("tocPanel");
 
@@ -273,7 +287,22 @@ const errorBox = document.getElementById("error");
 function faNumber(number) {
   return number.toLocaleString("fa-IR");
 }
+tocList.addEventListener("click", function(event) {
+  const link = event.target.closest("a[data-page]");
+  if (!link) return;
 
+  event.preventDefault();
+
+  currentPage = Number(link.dataset.page);
+  showPage();
+
+  tocPanel.style.display = "none";
+  document.getElementById("reader").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+});
+  
 function showPage() {
   const number = String(currentPage).padStart(3, "0");
 
