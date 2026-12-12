@@ -91,7 +91,12 @@ button:disabled {
 <header>نواهای عاشقانه</header>
 
 <div id="counter">صفحه ۱ از ۳۸۶</div>
+<button id="tocButton">فهرست اشعار و نوحه‌ها</button>
 
+<div id="tocPanel" style="display:none; background:#fff; color:#222; padding:15px; margin:10px;">
+  <h3>فهرست اشعار و نوحه‌ها</h3>
+  <div id="tocList"></div>
+</div>
 <div id="reader">
   <img id="page" src="Navaaye_Asheghaneh_JPG/page_001.jpg" alt="صفحه کتاب">
 </div>
@@ -111,7 +116,13 @@ button:disabled {
 <script>
 const totalPages = 386;
 let currentPage = 1;
+const tocButton = document.getElementById("tocButton");
+const tocPanel = document.getElementById("tocPanel");
 
+tocButton.addEventListener("click", function() {
+  tocPanel.style.display =
+    tocPanel.style.display === "none" ? "block" : "none";
+});
 const pageImage = document.getElementById("page");
 const counter = document.getElementById("counter");
 const nextButton = document.getElementById("next");
